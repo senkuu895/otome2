@@ -312,9 +312,11 @@ const App: React.FC = () => {
                     settings={settings}
                     setSettings={setSettings}
                     stats={stats}
+                    setStats={setStats} // 新增传值支持导入
                     history={history}
+                    setHistory={setHistory} // 新增传值支持导入
                     streak={streak}
-                    // 传递背景音控制
+                    setStreak={setStreak} // 新增传值支持导入
                     activeSoundId={activeSoundId}
                     ambientVolume={ambientVolume}
                     onToggleSound={toggleAmbientSound}

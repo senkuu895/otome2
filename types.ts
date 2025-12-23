@@ -60,8 +60,8 @@ export const DEFAULT_SETTINGS: AppSettings = {
   userName: 'user',
   themeColor: PRESET_THEMES.pink,
   dialogues: {
-    start: '准备好了吗？我们要开始努力咯！',
-    end: '辛苦啦！我就知道你可以做到的。',
+    start: '在这里自定义开始计时的对话',
+    end: '在这里自定义结束计时的对话',
     random: [
       '在这里自定义对话',
       '自定义',

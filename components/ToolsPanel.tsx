@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
-import { Trash2, Plus, Layout, User, Wind, CloudRain, Activity, Flame, Moon, Music, Coffee, Trees, Waves, Repeat, Target, Award, ChevronDown, Download, AlertCircle, Mic, Play, Volume2, History as HistoryIcon, Sliders } from 'lucide-react';
+import { Trash2, Plus, Layout, User, Wind, CloudRain, Activity, Flame, Moon, Music, Coffee, Trees, Waves, Repeat, Target, Award, ChevronDown, Download, Upload, AlertCircle, Mic, Play, Volume2, History as HistoryIcon, Sliders } from 'lucide-react';
 import { Note, AppSettings, DailyStat, PRESET_THEMES, TabId, History } from '../types';
 import MiniActivityChart from './MiniActivityChart';
 import { addAudio, getAudioCount, getRandomAudio, clearAudios, AudioType } from '../utils/db';
@@ -11,9 +11,11 @@ interface ToolsPanelProps {
   settings: AppSettings;
   setSettings: React.Dispatch<React.SetStateAction<AppSettings>>;
   stats: DailyStat; 
+  setStats: React.Dispatch<React.SetStateAction<DailyStat>>;
   history: History; 
+  setHistory: React.Dispatch<React.SetStateAction<History>>;
   streak: number;
-  // 新增背景音相关接口
+  setStreak: React.Dispatch<React.SetStateAction<number>>;
   activeSoundId: string | null;
   ambientVolume: number;
   onToggleSound: (id: string) => void;
@@ -52,8 +54,11 @@ const ToolsPanel: React.FC<ToolsPanelProps> = ({
   settings,
   setSettings,
   stats,
+  setStats,
   history,
+  setHistory,
   streak,
+  setStreak,
   activeSoundId,
   ambientVolume,
   onToggleSound,
@@ -61,6 +66,7 @@ const ToolsPanel: React.FC<ToolsPanelProps> = ({
 }) => {
   const [newNoteText, setNewNoteText] = useState('');
   const colorInputRef = useRef<HTMLInputElement>(null);
+  const importFileRef = useRef<HTMLInputElement>(null);
   const [showLevelDetails, setShowLevelDetails] = useState(false);
   const [showTotalStats, setShowTotalStats] = useState(false);
   const [tapAudioCount, setTapAudioCount] = useState(0);
@@ -153,8 +159,40 @@ const ToolsPanel: React.FC<ToolsPanelProps> = ({
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = `otome_backup_${new Date().toISOString().split('T')[0]}.json`;
+      link.download = `focusmate_backup_${new Date().toISOString().split('T')[0]}.json`;
       link.click();
+  };
+
+  const handleImportData = (e: React.ChangeEvent<HTMLInputElement>) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (event) => {
+          try {
+              const data = JSON.parse(event.target?.result as string);
+              // 基本的数据完整性校验
+              if (!data.settings || !data.history) {
+                  throw new Error("无效的备份文件格式");
+              }
+
+              if (window.confirm("导入备份将覆盖当前所有数据（专注记录、设置、便签等），确定要继续吗？")) {
+                  if (data.settings) setSettings(data.settings);
+                  if (data.notes) setNotes(data.notes);
+                  if (data.history) setHistory(data.history);
+                  if (data.stats) setStats(data.stats);
+                  if (data.streak !== undefined) setStreak(data.streak);
+                  alert("数据导入成功！页面即将刷新以应用更改。");
+                  window.location.reload();
+              }
+          } catch (err) {
+              console.error(err);
+              alert("导入失败：文件格式不正确或已损坏。");
+          }
+      };
+      reader.readAsText(file);
+      // 清空 input 方便下次选择同一文件
+      if (importFileRef.current) importFileRef.current.value = '';
   };
 
   const levelInfo = useMemo(() => {
@@ -369,7 +407,16 @@ const ToolsPanel: React.FC<ToolsPanelProps> = ({
                </div>
             </section>
              <section className="space-y-3 pb-8 pt-4 border-t border-gray-100">
-               <button onClick={handleExportData} className="w-full py-3 bg-gray-50 hover:bg-gray-100 text-gray-600 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-colors border border-gray-200"><Download size={14} /> 导出数据备份 (.json)</button>
+               <div className="grid grid-cols-2 gap-3">
+                    <button onClick={handleExportData} className="flex-1 py-3 bg-gray-50 hover:bg-gray-100 text-gray-600 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-colors border border-gray-200">
+                        <Download size={14} /> 导出备份
+                    </button>
+                    <button onClick={() => importFileRef.current?.click()} className="flex-1 py-3 bg-gray-50 hover:bg-gray-100 text-gray-600 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-colors border border-gray-200">
+                        <Upload size={14} /> 导入备份
+                        <input type="file" ref={importFileRef} accept=".json" className="hidden" onChange={handleImportData} />
+                    </button>
+               </div>
+               <p className="text-[10px] text-gray-400 text-center mt-2 px-4">提示：导入备份将覆盖当前所有数据。建议定期导出备份以防意外丢失。</p>
             </section>
           </div>
         )}
