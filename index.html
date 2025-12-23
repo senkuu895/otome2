@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FoucsMate</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <!-- 关键点：这里指向你的入口文件 -->
+    <!-- 根据你的截图，你的 index.tsx 似乎在根目录，所以路径是 /index.tsx -->
+    <script type="module" src="/index.tsx"></script>
+    <script>
+  // 禁止右键菜单
+  document.oncontextmenu = function () { return false; };
+  // 禁止选中文字
+  document.onselectstart = function () { return false; };
+  // 尝试禁止 F12 (虽不能完全防住，但在某些浏览器有效)
+  document.onkeydown = function (e) {
+    if (e.keyCode === 123 || (e.ctrlKey && e.shiftKey && e.keyCode === 73)) {
+      return false;
+    }
+  };
+</script>
+  </body>
+</html>
