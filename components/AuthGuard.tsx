@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Lock, Key, Loader2, AlertCircle } from 'lucide-react';
 
 // 记得确认这里的地址是你自己的 Cloudflare Worker 地址
-const WORKER_URL = "https://otome.lin-117.workers.dev"; 
+const WORKER_URL = "https://focus1.iparrots.top/"; 
 
 interface AuthGuardProps {
   children: React.ReactNode;
